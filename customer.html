@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Garson Paneli</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="customer.css">
+</head>
+<body>
+    <audio id="sound-alert" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+    <div id="break-screen" class="break-overlay">
+        <i class="fas fa-mug-hot" style="font-size:3rem; color:var(--gold); margin-bottom:20px;"></i>
+        <h2>MOLADASINIZ</h2>
+        <div id="break-timer" style="font-size:3rem; margin:20px 0; color:var(--gold);">00:00</div>
+        <button class="full-btn btn-gold" style="width:auto; padding:10px 40px;" onclick="customer.endBreak()">MOLAYI BİTİR</button>
+    </div>
+
+    <div class="mobile-app">
+        <div class="app-header">
+            <div class="header-left">
+                <div class="avatar"><i class="fas fa-user"></i></div>
+                <div>
+                    <div id="user-name" style="font-weight:bold; font-size:0.9rem;">Garson</div>
+                    <div id="status-pill" class="status-pill online" onclick="customer.toggleStatus()">
+                        <div class="dot"></div><span class="status-text" id="status-text">AKTİF</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span id="active-table-badge" style="background:var(--gold); color:black; padding:3px 8px; border-radius:10px; font-size:0.7rem; font-weight:bold; display:none;">Masa -</span>
+                <button class="action-btn" onclick="customer.startBreak()"><i class="fas fa-coffee"></i> Mola</button>
+                <button class="action-btn" onclick="customer.logout()"><i class="fas fa-sign-out-alt"></i> Çıkış</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div id="page-tasks">
+                <div class="section-title"><i class="fas fa-clipboard-list"></i> Üzerimdeki İşler</div>
+                <div id="list-my-tasks"><div class="text-center" style="padding:20px;color:#555;">Görev yok</div></div>
+                <div class="section-title"><i class="fas fa-inbox"></i> Bekleyen Havuzu</div>
+                <div id="list-pool"></div>
+            </div>
+
+            <div id="page-tables" class="hidden">
+                <div class="section-title">Masa Seçimi</div>
+                <div id="grid-tables" class="cat-grid" style="grid-template-columns:repeat(3,1fr);"></div>
+            </div>
+
+            <div id="page-menu" class="hidden">
+                <div class="section-title">Kategoriler</div>
+                <div id="grid-categories" class="cat-grid"></div>
+                <div class="section-title">Ürünler</div>
+                <div id="list-products" class="prod-list"></div>
+            </div>
+
+            <div id="page-cart" class="hidden">
+                <div class="section-title">Sepet</div>
+                <div id="list-cart"></div>
+                <div class="text-center" style="margin-top:20px;">
+                    <span style="color:#888;">Toplam</span><br>
+                    <strong id="cart-total-display" style="font-size:2rem; color:var(--gold);">0 ₺</strong>
+                </div>
+                <button class="full-btn btn-gold" onclick="customer.confirmOrder()">SİPARİŞİ ONAYLA</button>
+            </div>
+
+            <div id="page-profile" class="hidden">
+                <div class="section-title">Maaş Cüzdanı</div>
+                <div style="background:linear-gradient(135deg, #d4af37, #b8860b); color:black; padding:20px; border-radius:15px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <span>Maaş: <b id="stat-salary">0 ₺</b></span>
+                        <span>Avans: <b id="stat-advance">0 ₺</b></span>
+                    </div>
+                    <hr style="border-color:rgba(0,0,0,0.1); margin:10px 0;">
+                    <div style="text-align:right;">
+                        <span style="font-size:0.8rem;">Kalan Bakiye</span><br>
+                        <strong id="stat-net" style="font-size:1.8rem;">0 ₺</strong>
+                    </div>
+                </div>
+                <div class="section-title">İşlem Geçmişi</div>
+                <div id="list-history"></div>
+            </div>
+        </div>
+
+        <div id="float-cart-btn" class="float-btn" onclick="customer.nav('cart')">
+            <span id="float-total">0 ₺</span> <span>SEPET</span>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" id="nav-tasks" onclick="customer.nav('tasks')"><i class="fas fa-tasks"></i><span>Görevler</span></div>
+            <div class="nav-item" id="nav-tables" onclick="customer.nav('tables')"><i class="fas fa-th"></i><span>Masa</span></div>
+            <div class="nav-item" id="nav-menu" onclick="customer.nav('menu')"><i class="fas fa-utensils"></i><span>Menü</span></div>
+            <div class="nav-item" id="nav-profile" onclick="customer.nav('profile')"><i class="fas fa-user"></i><span>Profil</span></div>
+        </div>
+    </div>
+    <script type="module" src="customer.js"></script>
+</body>
+</html>

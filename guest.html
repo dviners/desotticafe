@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menü</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="customer.css">
+</head>
+<body>
+    <div class="mobile-app">
+        <div class="guest-header">
+            <img src="logo.jpg" class="guest-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<h3 style=\'color:#d4af37\'>DESOTTI</h3>'">
+            <div id="table-display" class="guest-table-badge">Masa Taranıyor...</div>
+        </div>
+
+        <div class="content-area">
+            <div id="page-menu">
+                <div class="section-title">Kategoriler</div>
+                <div id="grid-categories" class="cat-grid"></div>
+                <div class="section-title">Ürünler</div>
+                <div id="list-products" class="prod-list"></div>
+            </div>
+
+            <div id="page-cart" class="hidden">
+                <div class="section-title">Sepetim</div>
+                <div id="list-cart"><div class="text-center" style="padding:20px;color:#555">Sepet boş</div></div>
+                <div class="text-center" style="margin-top:20px;">
+                    <span style="color:#888;">Toplam Tutar</span><br>
+                    <strong id="cart-total-display" style="font-size:2rem; color:var(--gold);">0 ₺</strong>
+                </div>
+                <div style="margin-top:30px; display:flex; flex-direction:column; gap:10px;">
+                    <button class="full-btn btn-gold" onclick="guest.sendOrder()">SİPARİŞİ GÖNDER</button>
+                    <button class="full-btn btn-dark" onclick="guest.nav('menu')">MENÜYE DÖN</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="float-cart-btn" class="float-btn" onclick="guest.nav('cart')">
+            <span id="float-total">0 ₺</span> <span>SEPET</span>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" id="nav-menu" onclick="guest.nav('menu')"><i class="fas fa-utensils"></i><span>Menü</span></div>
+            <div class="nav-item" id="nav-cart" onclick="guest.nav('cart')"><i class="fas fa-shopping-basket"></i><span>Sepet</span></div>
+            <div class="nav-item" onclick="guest.openCall()"><i class="fas fa-bell"></i><span>Çağır</span></div>
+        </div>
+    </div>
+
+    <div id="modal-product" class="modal-overlay" onclick="if(event.target===this) guest.closeProduct()">
+        <div class="modal-bottom" style="display:flex;">
+            <div class="pm-img-box"><img src="" id="pm-img" class="pm-img"><div class="pm-close" onclick="guest.closeProduct()"><i class="fas fa-times"></i></div></div>
+            <div class="pm-content">
+                <h2 id="pm-title" style="margin:0; color:var(--gold);">...</h2>
+                <div id="pm-desc">...</div> 
+                <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
+                    <div id="pm-price" style="font-size:1.8rem; font-weight:bold; color:white;">0 ₺</div>
+                    <button class="btn-gold" style="padding:10px 30px; border-radius:30px; font-weight:bold;" onclick="guest.addToCartFromModal()">EKLE <i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-call" class="modal-overlay">
+        <div class="modal-center">
+            <i class="fas fa-bell" style="font-size:3rem; color:var(--danger); margin-bottom:15px; display:block;"></i>
+            <h3 style="margin:0 0 10px 0; color:white;">Garson Çağırılsın Mı?</h3>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="full-btn btn-danger" onclick="guest.confirmCall()">ÇAĞIR</button>
+                <button class="full-btn btn-dark" onclick="guest.closeCall()">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="guest.js"></script>
+</body>
+</html>

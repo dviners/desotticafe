@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desotti Yönetim</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <div id="login-overlay" style="position:fixed; inset:0; background:#000; z-index:9999; display:flex; justify-content:center; align-items:center; color:white;">Yükleniyor...</div>
+
+    <div class="sidebar">
+        <div class="logo">DESOTTI</div>
+        <div class="nav-item active" onclick="ui.page('tables')"><i class="fas fa-th"></i> Masalar</div>
+        <div class="nav-item" onclick="ui.page('history')"><i class="fas fa-history"></i> Kasa Geçmişi</div>
+        <div class="nav-item" onclick="ui.page('products')"><i class="fas fa-box"></i> Ürünler</div>
+        <div class="nav-item" onclick="ui.page('finance')"><i class="fas fa-chart-line"></i> Finans</div>
+        <div class="nav-item" onclick="ui.page('staff')"><i class="fas fa-users"></i> Personel</div>
+        <div class="nav-item" onclick="ui.page('settings')"><i class="fas fa-cog"></i> Ayarlar</div>
+        <div style="flex:1"></div>
+        <div class="nav-item" onclick="adminAuth.logout()" style="color:#c0392b;"><i class="fas fa-sign-out-alt"></i> Çıkış</div>
+    </div>
+
+    <div class="main-content" id="main-wrapper" style="display:none;">
+        
+        <div id="page-tables" class="page-section">
+            <div class="header-bar"><h2>Masa Yönetimi</h2></div>
+            <div id="admin-table-grid" class="table-grid"></div>
+        </div>
+
+        <div id="page-history" class="page-section hidden">
+            <div class="header-bar">
+                <h2>Geçmiş İşlemler (Ödenen & İptal)</h2>
+                <button class="action-btn" onclick="historyManager.loadHistory()">Yenile</button>
+            </div>
+            <table class="data-table">
+                <thead><tr><th>Tarih</th><th>Masa</th><th>Garson</th><th>Tutar</th><th>Durum</th><th>Detay</th></tr></thead>
+                <tbody id="history-list-body"></tbody>
+            </table>
+        </div>
+
+        <div id="page-products" class="page-section hidden">
+            <div class="header-bar"><h2>Ürün Yönetimi</h2></div>
+            <div style="display:flex; gap:20px;">
+                <div style="flex:1; background:#252525; padding:20px; border-radius:10px;">
+                    <h3>Yeni Ürün</h3>
+                    <input type="text" id="p-name" placeholder="Ürün Adı" style="width:100%; margin-bottom:10px;">
+                    <input type="number" id="p-price" placeholder="Fiyat" style="width:100%; margin-bottom:10px;">
+                    <select id="p-cat" style="width:100%; margin-bottom:10px;"></select>
+                    <select id="p-dest" style="width:100%; margin-bottom:10px;">
+                        <option value="mutfak">Mutfak</option><option value="bar">Bar</option>
+                    </select>
+                    <div id="p-desc" contenteditable="true" style="background:#222; padding:10px; height:60px; overflow-y:auto; border:1px solid #444; margin-bottom:10px; color:#ccc;">Açıklama...</div>
+                    <input type="file" id="p-img" style="margin-bottom:10px;">
+                    <button class="full-btn btn-success save-big-btn" onclick="admin.saveProduct()">KAYDET</button>
+                </div>
+                <div style="flex:2;">
+                    <table class="data-table" id="product-list-table"><thead><tr><th>Resim</th><th>Ad</th><th>Fiyat</th><th>İşlem</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-finance" class="page-section hidden">
+            <div class="header-bar"><h2>Finans & Rapor</h2></div>
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <input type="date" id="fin-start"><input type="date" id="fin-end">
+                <button class="action-btn" onclick="finance.loadData()">Filtrele</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin-bottom:20px;">
+                <div class="table-box"><div class="t-st">TOPLAM CİRO</div><div class="t-num" id="kpi-ciro">0 ₺</div></div>
+                <div class="table-box"><div class="t-st">TOPLAM GİDER</div><div class="t-num" id="rep-gider" style="color:red">0 ₺</div></div>
+                <div class="table-box"><div class="t-st">NET KAR</div><div class="t-num" id="rep-kar" style="color:green">0 ₺</div></div>
+            </div>
+        </div>
+
+        <div id="page-staff" class="page-section hidden">
+            <div class="header-bar"><h2>Personel Yönetimi</h2><button class="action-btn" onclick="ui.toggleModal('modal-staff-add')">+ Personel Ekle</button></div>
+            <div id="staff-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:15px;"></div>
+        </div>
+
+        <div id="page-settings" class="page-section hidden">
+            <div class="header-bar"><h2>Sistem Ayarları</h2></div>
+            <button class="action-btn" onclick="ui.toggleModal('modal-printer-settings')">Yazıcı IP Ayarları</button>
+            <button class="action-btn" onclick="ui.page('qr-gen')">QR Menü Oluştur</button>
+            <hr style="border-color:#333; margin:20px 0;">
+            <button class="action-btn btn-danger" onclick="admin.factoryReset()">FABRİKA AYARLARINA DÖN</button>
+        </div>
+
+        <div id="page-qr-gen" class="page-section hidden">
+            <div class="header-bar"><h2>QR Kod Oluşturucu</h2></div>
+            <select id="qr-table-select"></select>
+            <button class="action-btn" onclick="admin.generateQR()">Oluştur</button>
+            <div id="qr-display-area" style="margin-top:20px; text-align:center; background:white; padding:20px; display:none;">
+                <h3 id="qr-table-name" style="color:black;"></h3>
+                <div id="qrcode"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="modal-table-detail" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><h3 id="view-table-title">Masa Detay</h3><button class="close-btn" onclick="ui.toggleModal('modal-table-detail')">X</button></div>
+            <div class="modal-body">
+                <div id="view-table-items" style="max-height:300px; overflow-y:auto; margin-bottom:20px;"></div>
+                <div style="text-align:right; font-size:1.5rem; font-weight:bold; color:#d4af37;" id="view-table-total">0 ₺</div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button id="btn-pay-table" class="full-btn btn-success" style="flex:2;">HESABI KAPAT (ÖDENDİ)</button>
+                    <button id="btn-cancel-table" class="full-btn btn-danger" style="flex:1;">İPTAL ET</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-ticket-detail" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><h3>Adisyon Detayı</h3><button class="close-btn" onclick="ui.toggleModal('modal-ticket-detail')">X</button></div>
+            <div class="modal-body">
+                <div id="ticket-meta" style="margin-bottom:10px; color:#aaa; font-size:0.9rem;"></div>
+                <div id="ticket-items" style="max-height:300px; overflow-y:auto;"></div>
+                <div id="ticket-total-display" style="text-align:right; font-weight:bold; margin-top:15px; font-size:1.2rem;"></div>
+                <hr style="border-color:#333; margin:15px 0;">
+                <button class="full-btn btn-success" onclick="historyManager.updatePayment('Nakit')">NAKİT YAP</button>
+                <button class="full-btn btn-danger" style="margin-top:5px; background:#3498db;" onclick="historyManager.updatePayment('Kredi Kartı')">POS YAP</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-printer-settings" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><h3>Yazıcı IP Ayarları</h3><button class="close-btn" onclick="ui.toggleModal('modal-printer-settings')">X</button></div>
+            <input type="text" id="printer-ip-kitchen" placeholder="Mutfak IP (Örn: 192.168.1.200)" style="width:100%; margin-bottom:10px;">
+            <input type="text" id="printer-ip-bar" placeholder="Bar IP (Örn: 192.168.1.201)" style="width:100%; margin-bottom:10px;">
+            <button class="full-btn btn-success" onclick="admin.savePrinterSettings()">KAYDET</button>
+        </div>
+    </div>
+
+    <div id="modal-staff-add" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><h3>Personel Ekle</h3><button class="close-btn" onclick="ui.toggleModal('modal-staff-add')">X</button></div>
+            <input type="text" id="add-st-name" placeholder="Ad Soyad" style="width:100%; margin-bottom:5px;">
+            <select id="add-st-role" style="width:100%; margin-bottom:5px;"><option value="garson">Garson</option><option value="kasa">Kasa</option></select>
+            <input type="text" id="add-st-user" placeholder="Kullanıcı Adı" style="width:100%; margin-bottom:5px;">
+            <input type="password" id="add-st-pass" placeholder="Şifre" style="width:100%; margin-bottom:5px;">
+            <input type="number" id="add-st-salary" placeholder="Maaş" style="width:100%; margin-bottom:5px;">
+            <button class="full-btn btn-success" onclick="staff.add()">EKLE</button>
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>
